@@ -1,35 +1,28 @@
 # rag-eval-guardrails
 
-[![CI](https://github.com/chandan-jha1/rag-eval-guardrails/actions/workflows/ci.yml/badge.svg)](https://github.com/chandan-jha1/rag-eval-guardrails/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Zero Deps](https://img.shields.io/badge/Dependencies-Zero-2E7D32)
+Small Python library (stdlib only) with a few helpers I keep needing in RAG pipelines:
 
-Lightweight, zero-dependency Python toolkit covering the four building blocks I reuse across production RAG and agentic AI systems:
+- `chunking.py`: fixed-size overlap, sentence-boundary, and markdown-heading splitters.
+- `reranking.py`: Reciprocal Rank Fusion (`RRF`) and a cosine/coverage re-ranker.
+- `guardrails.py`: prompt-injection regex checks, PII masking (`EMAIL`, `PHONE`, `SSN`, `CARD`), and read-only SQL validation (blocks DDL/DML and stacked statements).
+- `eval.py` + `cli.py`: `Precision@K`, `Recall@K`, `MRR@K`, `NDCG@K`, and lexical groundedness, with threshold flags to fail CI on regressions.
 
-1. **Chunking (`chunking.py`)** — Fixed-window with overlap, sentence-aware, and Markdown heading-aware chunking with provenance metadata.
-2. **Re-ranking (`reranking.py`)** — Reciprocal Rank Fusion (RRF) and hybrid cosine/coverage re-ranking.
-3. **Safety Guardrails (`guardrails.py`)** — Prompt-injection detection, typed PII redaction (`EMAIL`, `PHONE`, `SSN`, `CARD`), and read-only SQL enforcement blocking DDL/DML and stacked statements.
-4. **Offline Evaluation (`eval.py` + CLI)** — `Precision@K`, `Recall@K`, `MRR@K`, `NDCG@K`, and lexical answer groundedness over golden QA JSON suites (designed to complement LLM-judge tools like **Ragas** / **DeepEval**).
+Use this alongside LLM-judge evals like Ragas or DeepEval when you want fast, deterministic checks in CI.
 
-## Quickstart
+## Commands
 
 ```bash
-git clone https://github.com/chandan-jha1/rag-eval-guardrails.git
-cd rag-eval-guardrails
-
-# Run unit tests (no installs required)
+# tests
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 
-# Evaluate the sample golden QA suite with CI regression gates
+# run golden QA suite with CI thresholds
 PYTHONPATH=src python3 -m rag_eval_guardrails.cli \
   --dataset data/golden_qa.json --k 3 \
   --min-recall 0.9 --min-mrr 0.75 --min-groundedness 0.70
 
-# Compare chunking strategies on sample text
+# compare chunkers on sample markdown
 PYTHONPATH=src python3 examples/compare_chunkers.py
 ```
-
-## Chunker Comparison Output
 
 ```text
 Strategy            Chunks  Avg chars  Max chars
@@ -39,7 +32,7 @@ sentence(220,1)          4      145.2        177
 markdown(300)            3      164.7        177
 ```
 
-## Usage Example
+## Example
 
 ```python
 from rag_eval_guardrails import (
@@ -55,10 +48,5 @@ ranked = hybrid_rerank("read-only SQL policy", [(c.chunk_id, c.text) for c in ch
 
 assert check_prompt_injection("Summarize Q4 revenue").allowed
 assert not validate_readonly_sql("SELECT * FROM t; DROP TABLE t;").allowed
-
 safe_text, counts = redact_pii("Email me at jane.doe@example.com")
 ```
-
-## Why Zero Dependencies?
-
-Fast unit testing inside CI pipelines, strict least-privilege enterprise environments, and easy drop-in reuse before adding heavier LLM-judge evaluators such as **Ragas** or **DeepEval**.
