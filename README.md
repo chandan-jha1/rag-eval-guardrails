@@ -20,8 +20,23 @@ cd rag-eval-guardrails
 # Run unit tests (no installs required)
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 
-# Evaluate the sample golden QA suite
-PYTHONPATH=src python3 -m rag_eval_guardrails.cli --dataset data/golden_qa.json --k 3
+# Evaluate the sample golden QA suite with CI regression gates
+PYTHONPATH=src python3 -m rag_eval_guardrails.cli \
+  --dataset data/golden_qa.json --k 3 \
+  --min-recall 0.9 --min-mrr 0.75 --min-groundedness 0.70
+
+# Compare chunking strategies on sample text
+PYTHONPATH=src python3 examples/compare_chunkers.py
+```
+
+## Chunker Comparison Output
+
+```text
+Strategy            Chunks  Avg chars  Max chars
+------------------------------------------------
+fixed(180,30)            4      146.5        180
+sentence(220,1)          4      145.2        177
+markdown(300)            3      164.7        177
 ```
 
 ## Usage Example
