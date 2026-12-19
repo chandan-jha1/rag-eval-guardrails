@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "id": "q1",
+      "question": "How does Reciprocal Rank Fusion combine rankings?",
+      "retrieved": ["doc_rrf", "doc_chunking", "doc_sql"],
+      "relevant": ["doc_rrf"],
+      "answer": "Reciprocal Rank Fusion sums reciprocal ranks across retrieval lists to promote consensus documents.",
+      "contexts": ["Reciprocal Rank Fusion (RRF) combines multiple retrieval lists by summing 1/(k + rank) to promote consensus documents."]
+    },
+    {
+      "id": "q2",
+      "question": "What does the SQL guardrail block?",
+      "retrieved": ["doc_intro", "doc_sql", "doc_pii"],
+      "relevant": ["doc_sql"],
+      "answer": "The SQL guardrail blocks write or DDL keywords like DROP and DELETE and enforces single SELECT or WITH statements.",
+      "contexts": ["The read-only SQL guardrail enforces single SELECT or WITH statements and blocks write/DDL keywords such as DROP, DELETE, UPDATE, and INSERT."]
+    },
+    {
+      "id": "q3",
+      "question": "Which chunking strategies preserve document structure?",
+      "retrieved": ["doc_md", "doc_sent", "doc_intro"],
+      "relevant": ["doc_md", "doc_sent"],
+      "answer": "Markdown header chunking and sentence-aware chunking preserve document structure.",
+      "contexts": ["Markdown header chunking splits along headings while sentence-aware chunking keeps sentence boundaries intact."]
+    }
+  ]
+}
